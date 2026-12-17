@@ -21,7 +21,7 @@ app.use('/', urlRouter)
 app.use('/auth', authRouter)
 
 
-connectDB()
+await connectDB()
 
 
 const PORT = process.env.PORT || 3000;
