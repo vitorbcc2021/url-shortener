@@ -1,111 +1,91 @@
-# 🚀 URL Shortener Backend
+# URL Shortener Backend
 
-Este é o backend do projeto **URL Shortener**, desenvolvido em **Node.js** e **Express** com autenticação JWT, documentação Swagger e integração com MongoDB via Mongoose.
+Backend for the URL Shortener project, built with Node.js, Express, MongoDB, and JWT authentication. The API lets registered users create and manage their own shortened URLs.
 
-> Você pode visualizar o projeto do frontend no repositório: [url-shortener-frontend](https://github.com/vitorbcc2021/url-shortener-frontend)
+Frontend repository: [url-shortener-frontend](https://github.com/vitorbcc2021/url-shortener-frontend).
 
----
+## Features
 
-## 📚 Índice
+- User registration and username/password login
+- JWT authentication (two-hour tokens; recruiter demo tokens expire after 30 minutes)
+- Create, list, update, and delete URLs belonging to the authenticated user
+- Public redirect from a short code to its original URL
+- Recruiter demo login and endpoint to clear that account’s URLs
+- Interactive OpenAPI documentation with Swagger UI
 
-- [🚀 URL Shortener Backend](#-url-shortener-backend)
-  - [📚 Índice](#-índice)
-  - [Sobre o Projeto](#sobre-o-projeto)
-  - [Funcionalidades](#funcionalidades)
-  - [Tecnologias e Dependências](#tecnologias-e-dependências)
-  - [Como Executar](#como-executar)
-  - [📄 Documentação da API (Swagger)](#-documentação-da-api-swagger)
-  - [📂 Estrutura de Pastas](#-estrutura-de-pastas)
-  - [📝 Melhorias Futuras](#-melhorias-futuras)
-  - [📬 Contato](#-contato)
+## Requirements
 
----
+- Node.js and npm
+- MongoDB connection string
 
-## Sobre o Projeto
+## Run locally
 
-Este backend permite que usuários criem contas, façam login e gerenciem URLs encurtadas. O sistema suporta diferentes perfis de usuário (cliente, admin e recrutador para testes) e garante que cada usuário só acesse suas próprias URLs.
+```sh
+git clone https://github.com/vitorbcc2021/url-shortener-backend.git
+cd url-shortener-backend
+npm install
+```
 
----
+Create a `.env` file in the project root:
 
-## Funcionalidades
+```env
+PORT=3000
+SECRET=replace_with_a_long_random_jwt_secret
+MONGO_URI=mongodb_connection_string
+SERVER=http://localhost:3000
+```
 
-- **Cadastro e login de usuários** com senha criptografada (bcrypt)
-- **Autenticação JWT** com controle de expiração de sessão
-- **Gerenciamento de URLs**: criar, listar, editar e deletar URLs encurtadas
-- **Perfil de Recrutador**: login especial para testes, com limpeza automática das URLs após logout ou expiração do token
-- **Documentação interativa** via Swagger
-- **Controle de acesso** por roles (cliente, admin)
-- **Deploy pronto para produção** (exemplo: Render.com)
+`MONGO_URI` is the environment variable used by the database connection code. `SERVER` is optional and controls the base URL shown in Swagger; when omitted, Swagger uses `http://localhost:<PORT>`.
 
----
+Start the server:
 
-## Tecnologias e Dependências
+```sh
+npm run dev
+```
 
-- [Node.js](https://nodejs.org/)
-- [Express](https://expressjs.com/)
-- [Mongoose](https://mongoosejs.com/) (MongoDB ODM)
-- [bcrypt](https://www.npmjs.com/package/bcrypt) (hash de senhas)
-- [jsonwebtoken](https://www.npmjs.com/package/jsonwebtoken) (JWT)
-- [dotenv](https://www.npmjs.com/package/dotenv) (variáveis de ambiente)
-- [hyperdyperid](https://www.npmjs.com/package/hyperdyperid) (geração de IDs únicos)
-- [swagger-jsdoc](https://www.npmjs.com/package/swagger-jsdoc) & [swagger-ui-express](https://www.npmjs.com/package/swagger-ui-express) (documentação)
-- [cors](https://www.npmjs.com/package/cors) (CORS)
-- [nodemon](https://www.npmjs.com/package/nodemon) (dev)
+For a regular start, use `npm start`. The API listens on port 3000 by default. `npm run dev` uses Nodemon.
 
----
+## API documentation
 
-## Como Executar
+- Swagger UI: `http://localhost:3000/api-docs`
+- OpenAPI JSON: `http://localhost:3000/swagger.json`
+- Deployed Swagger UI: [url-shortener-1x3f.onrender.com/api-docs](https://url-shortener-1x3f.onrender.com/api-docs/)
 
-1. **Clone o repositório:**
-    ```sh
-    git clone https://github.com/vitorbcc2021/url-shortener-backend.git
-    cd url-shortener-backend
-    ```
-2. **Instale as dependências:**
-    ```sh
-    npm install
-    ```
-3. **Configure as variáveis de ambiente:**
-    - Crie um arquivo `.env` na raiz com:
-    ```
-    PORT=3000
-    SECRET=sua_chave_secreta_jwt
-    MONGODB_URI=sua_string_de_conexão_mongodb
-    ```
-4. **Inicie o servidor:**
-    ```sh
-    npm run dev
-    ```
-    O backend estará rodando em `http://localhost:3000/`
-    
-## 📄 Documentação da API (Swagger)
-<img src="./docs/assets/swagger-seeklogo.png" alt="Swagger UI" width="600"/>   
+Authenticated routes accept `Authorization: Bearer <token>`. Register or log in to receive a token, then use the **Authorize** button in Swagger UI. Registration requires `username`, `password`, and `confirmPassword`. URL creation uses `originalUrl`; URL updates use `newUrl`.
 
-Acesse a documentação interativa Swagger em:
-<a href="https://url-shortener-1x3f.onrender.com/api-docs/">https://url-shortener-1x3f.onrender.com/api-docs/</a>  
-   - Teste todos os endpoints diretamente pelo navegador.  
-   - Veja exemplos de requisições e respostas.
-    
-## 📂 Estrutura de Pastas
-    .
-    ├── controllers/         # Lógica dos endpoints (auth, url)
-    ├── dto/                # Data Transfer Objects (validação de dados)
-    ├── docs/               # Configuração e componentes do Swagger
-    ├── middlewares/        # Middlewares de autenticação e autorização
-    ├── models/             # Schemas do Mongoose (User, Url)
-    ├── routes/             # Definição das rotas Express
-    ├── utils/              # Utilitários (ex: conexão com o banco)
-    ├── server.js           # Ponto de entrada da aplicação
-    └──package.json
+## Routes
 
-## 📝 Melhorias Futuras
-    - Permitir encurtamento ilimitado de URLs (remover limite de 10.000)
-    - Suporte a domínios personalizados
-    - Melhorar tratamento de erros e mensagens de retorno
-    - Implementar testes automatizados
-    - Otimizar limpeza automática das URLs do recrutador
-    - Adicionar logs e monitoramento
-    
-## 📬 Contato
-Dúvidas ou sugestões?
-Abra uma issue ou entre em contato(informações disponíveis no meu [GitHub](http://www.github.com/vitorbcc2021)).
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/auth/register` | Public | Register and receive a JWT |
+| `POST` | `/auth/login` | Public | Log in and receive a JWT |
+| `GET` | `/auth/recruiter` | Public | Get a 30-minute token for the preconfigured recruiter account |
+| `POST` | `/` | JWT | Create a shortened URL |
+| `GET` | `/urls` | JWT | List the authenticated user’s URLs |
+| `GET` | `/{shortUrl}` | Public | Redirect to the original URL |
+| `PUT` | `/{shortUrl}` | JWT | Update an owned URL |
+| `DELETE` | `/{shortUrl}` | JWT | Delete an owned URL |
+| `DELETE` | `/delRecruiterUrls` | JWT | Delete all URLs owned by the authenticated account |
+
+The recruiter login depends on a `Recruiter-Profile` user already existing in MongoDB. JWT protected routes are role-restricted to `client` and `admin` accounts. URL short codes are generated from a range of 0 to 10,000; collisions can cause creation to fail because short codes must be unique.
+
+## Project layout
+
+```text
+controllers/  Request handlers
+docs/         OpenAPI definition, components, and Swagger UI setup
+dto/          Request data shaping and registration validation
+middlewares/  JWT authentication and role authorization
+models/       Mongoose user and URL models
+routes/       Express route definitions
+utils/        MongoDB connection helper
+server.js     Application entry point
+```
+
+## Dependencies
+
+Express, Mongoose, bcrypt, jsonwebtoken, dotenv, cors, hyperdyperid, swagger-jsdoc, swagger-ui-express, and Nodemon for development.
+
+## Contact
+
+Open an issue or visit [vitorbcc2021 on GitHub](https://github.com/vitorbcc2021).

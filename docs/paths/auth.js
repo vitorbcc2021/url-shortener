@@ -1,85 +1,48 @@
+const tokenResponse = {
+    description: 'JWT issued successfully',
+    content: { 'application/json': { schema: { $ref: '#/components/schemas/TokenResponse' } } }
+}
+
 export default {
     '/auth/register': {
         post: {
-            summary: 'Registrar novo usuário',
+            summary: 'Register a user',
             tags: ['Authentication'],
             requestBody: {
                 required: true,
-                content: {
-                    'application/json': {
-                        schema: {
-                            $ref: '#/components/schemas/User'
-                        }
-                    }
-                }
+                content: { 'application/json': { schema: { $ref: '#/components/schemas/RegisterRequest' } } }
             },
             responses: {
-                201: {
-                    description: 'Usuário criado com sucesso',
-                    content: {
-                        'application/json': {
-                            schema: {
-                                type: 'object',
-                                properties: {
-                                    message: { type: 'string' },
-                                    userId: { type: 'string' }
-                                }
-                            }
-                        }
-                    }
-                },
-                400: {
-                    $ref: '#/components/responses/ValidationError'
-                },
-                409: {
-                    description: 'Usuário já existe',
-                    content: {
-                        'application/json': {
-                            schema: {
-                                $ref: '#/components/schemas/Error'
-                            }
-                        }
-                    }
-                }
+                201: tokenResponse,
+                400: { $ref: '#/components/responses/ValidationError' }
             }
         }
     },
     '/auth/login': {
         post: {
-            summary: 'Autenticar usuário',
+            summary: 'Log in with username and password',
             tags: ['Authentication'],
             requestBody: {
                 required: true,
-                content: {
-                    'application/json': {
-                        schema: {
-                            type: 'object',
-                            properties: {
-                                username: { type: 'string' },
-                                password: { type: 'string' }
-                            },
-                            required: ['username', 'password']
-                        }
-                    }
-                }
+                content: { 'application/json': { schema: { $ref: '#/components/schemas/LoginRequest' } } }
             },
             responses: {
-                200: {
-                    description: 'Login bem-sucedido',
-                    content: {
-                        'application/json': {
-                            schema: {
-                                $ref: '#/components/schemas/AuthResponse'
-                            }
-                        }
-                    }
-                },
-                401: {
-                    $ref: '#/components/responses/Unauthorized'
-                },
-                404: {
-                    $ref: '#/components/responses/NotFound'
-                }
+                200: tokenResponse,
+                401: { $ref: '#/components/responses/Unauthorized' },
+                404: { $ref: '#/components/responses/NotFound' },
+                400: { $ref: '#/components/responses/BadRequest' }
+            }
+        }
+    },
+    '/auth/recruiter': {
+        get: {
+            summary: 'Get a recruiter demo token',
+            description: 'Returns a token for the preconfigured Recruiter-Profile account. The account must exist in the database. This token expires after 30 minutes.',
+            tags: ['Authentication'],
+            responses: {
+                200: tokenResponse,
+                404: { $ref: '#/components/responses/NotFound' },
+                400: { $ref: '#/components/responses/BadRequest' }
             }
         }
     }

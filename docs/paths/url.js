@@ -1,174 +1,110 @@
+const shortCode = {
+    in: 'path', name: 'shortUrl', required: true,
+    description: 'Short code returned when the URL was created',
+    schema: { type: 'string' }
+}
+
 export default {
     '/': {
         post: {
-            summary: 'Encurtar URL',
+            summary: 'Create a shortened URL',
             tags: ['URL'],
             security: [{ BearerAuth: [] }],
             requestBody: {
                 required: true,
-                content: {
-                    'application/json': {
-                        schema: {
-                            type: 'object',
-                            properties: {
-                                originalUrl: { type: 'string' }
-                            },
-                            required: ['originalUrl']
-                        }
-                    }
-                }
+                content: { 'application/json': { schema: { $ref: '#/components/schemas/UrlCreateRequest' } } }
             },
             responses: {
                 201: {
-                    description: 'URL encurtada criada',
-                    content: {
-                        'application/json': {
-                            schema: {
-                                $ref: '#/components/schemas/Url'
-                            }
-                        }
-                    }
+                    description: 'Short URL created',
+                    content: { 'application/json': { schema: { $ref: '#/components/schemas/UrlCreateResponse' } } }
                 },
-                400: {
-                    $ref: '#/components/responses/ValidationError'
-                },
-                401: {
-                    $ref: '#/components/responses/Unauthorized'
-                }
-            }
-        },
-    },
-    '/{shortUrl}': {
-        get: {
-            summary: 'Redirecionar para URL original (Devido a limitações do Swagger, os testes devem ser realizados na barra de busca do navegador)',
-            tags: ['URL'],
-            parameters: [{
-                in: 'path',
-                name: 'shortUrl',
-                schema: { type: 'string' },
-                required: true,
-                description: 'URL encurtada'
-            }],
-            responses: {
-                302: {
-                    description: 'Redirecionamento',
-                    headers: {
-                        Location: {
-                            schema: { type: 'string' },
-                            description: 'URL original'
-                        }
-                    }
-                },
-                404: {
-                    $ref: '#/components/responses/NotFound'
-                }
-            }
-        },
-        put: {
-            summary: 'Atualizar URL',
-            tags: ['URL'],
-            security: [{ BearerAuth: [] }],
-            parameters: [{
-                in: 'path',
-                name: 'shortUrl',
-                schema: { type: 'string' },
-                required: true
-            }],
-            requestBody: {
-                required: true,
-                content: {
-                    'application/json': {
-                        schema: {
-                            type: 'object',
-                            properties: {
-                                newUrl: { type: 'string' }
-                            },
-                            required: ['newUrl']
-                        }
-                    }
-                }
-            },
-            responses: {
-                201: {
-                    description: 'URL atualizada',
-                    content: {
-                        'application/json': {
-                            schema: {
-                                $ref: '#/components/schemas/Url'
-                            }
-                        }
-                    }
-                },
-                403: {
-                    $ref: '#/components/responses/Forbidden'
-                },
-                404: {
-                    $ref: '#/components/responses/NotFound'
-                }
-            }
-        },
-        delete: {
-            summary: 'Excluir URL',
-            tags: ['URL'],
-            security: [{ BearerAuth: [] }],
-            parameters: [{
-                in: 'path',
-                name: 'shortUrl',
-                schema: { type: 'string' },
-                required: true
-            }],
-            responses: {
-                204: {
-                    description: 'URL excluída'
-                },
-                403: {
-                    $ref: '#/components/responses/Forbidden'
-                },
-                404: {
-                    $ref: '#/components/responses/NotFound'
-                }
+                400: { $ref: '#/components/responses/BadRequest' },
+                401: { $ref: '#/components/responses/Unauthorized' },
+                403: { $ref: '#/components/responses/Forbidden' }
             }
         }
     },
     '/urls': {
         get: {
-            summary: 'Listar todas as URLs do usuário',
-            description: 'Retorna todas as URLs encurtadas pertencentes ao usuário autenticado',
+            summary: 'List the authenticated user’s URLs',
             tags: ['URL'],
             security: [{ BearerAuth: [] }],
             responses: {
                 200: {
-                    description: 'Lista de URLs do usuário',
+                    description: 'URLs owned by the authenticated user (an empty array when none exist)',
                     content: {
                         'application/json': {
-                            schema: {
-                                type: 'array',
-                                items: {
-                                    $ref: '#/components/schemas/Url'
-                                }
-                            }
+                            schema: { type: 'array', items: { $ref: '#/components/schemas/Url' } }
                         }
                     }
                 },
-                401: {
-                    $ref: '#/components/responses/Unauthorized'
+                401: { $ref: '#/components/responses/Unauthorized' },
+                403: { $ref: '#/components/responses/Forbidden' },
+                404: { $ref: '#/components/responses/NotFound' }
+            }
+        }
+    },
+    '/delRecruiterUrls': {
+        delete: {
+            summary: 'Delete all URLs belonging to the authenticated user',
+            description: 'Used to clean up URLs created with a recruiter demo account. It deletes URLs for whichever user is in the token.',
+            tags: ['URL'],
+            security: [{ BearerAuth: [] }],
+            responses: {
+                204: { description: 'URLs deleted' },
+                400: { $ref: '#/components/responses/BadRequest' },
+                401: { $ref: '#/components/responses/Unauthorized' },
+                403: { $ref: '#/components/responses/Forbidden' }
+            }
+        }
+    },
+    '/{shortUrl}': {
+        get: {
+            summary: 'Redirect to the original URL',
+            description: 'Opening a short code returns an HTTP redirect; use the short link in a browser to follow it.',
+            tags: ['URL'],
+            parameters: [shortCode],
+            responses: {
+                302: {
+                    description: 'Redirect to the original URL',
+                    headers: { Location: { description: 'Redirect destination', schema: { type: 'string' } } }
                 },
-                404: {
-                    description: 'Nenhuma URL encontrada para este usuário',
-                    content: {
-                        'application/json': {
-                            schema: {
-                                type: 'object',
-                                properties: {
-                                    error: {
-                                        type: 'object',
-                                        description: 'Objeto de erro completo do Mongoose'
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                404: { $ref: '#/components/responses/NotFound' },
+                500: { $ref: '#/components/responses/ServerError' }
+            }
+        },
+        put: {
+            summary: 'Update a URL owned by the authenticated user',
+            tags: ['URL'],
+            security: [{ BearerAuth: [] }],
+            parameters: [shortCode],
+            requestBody: {
+                required: true,
+                content: { 'application/json': { schema: { $ref: '#/components/schemas/UrlUpdateRequest' } } }
+            },
+            responses: {
+                201: {
+                    description: 'URL updated',
+                    content: { 'application/json': { schema: { $ref: '#/components/schemas/UrlUpdateResponse' } } }
+                },
+                400: { $ref: '#/components/responses/BadRequest' },
+                401: { $ref: '#/components/responses/Unauthorized' },
+                403: { $ref: '#/components/responses/Forbidden' },
+                404: { $ref: '#/components/responses/NotFound' }
+            }
+        },
+        delete: {
+            summary: 'Delete a URL owned by the authenticated user',
+            tags: ['URL'],
+            security: [{ BearerAuth: [] }],
+            parameters: [shortCode],
+            responses: {
+                204: { description: 'URL deleted' },
+                400: { $ref: '#/components/responses/BadRequest' },
+                401: { $ref: '#/components/responses/Unauthorized' },
+                403: { $ref: '#/components/responses/Forbidden' },
+                404: { $ref: '#/components/responses/NotFound' }
             }
         }
     }

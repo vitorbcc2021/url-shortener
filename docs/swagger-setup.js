@@ -21,10 +21,10 @@ export default (app) => {
       info: {
         title: 'URL Shortener API',
         version: '1.0.0',
-        description: 'API para encurtamento de URLs com autenticação JWT'
+        description: 'URL shortening API with JWT authentication'
       },
       servers: [{
-        url: process.env.SERVER || `http://localhost:${process.env.PORT}`,
+        url: process.env.SERVER || `http://localhost:${process.env.PORT || 3000}`,
         description: 'Servidor de Desenvolvimento'
       }],
       components: {
