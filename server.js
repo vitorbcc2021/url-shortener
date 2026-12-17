@@ -17,8 +17,8 @@ app.use(json())
 setupSwagger(app)
 
 
-app.use('/', urlRouter)
 app.use('/auth', authRouter)
+app.use('/', urlRouter)
 
 
 await connectDB()
